@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Smart Kasir</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 font-sans flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-indigo-900 text-white flex flex-col">
+        <div class="p-6 text-2xl font-bold tracking-wider">
+            <i class="fas fa-bolt text-yellow-400"></i> ADMIN
+        </div>
+        <nav class="flex-1 space-y-2 px-2">
+            <a href="#" onclick="showSection('overview')" class="block py-2.5 px-4 rounded hover:bg-indigo-800 transition bg-indigo-800">
+                <i class="fas fa-chart-line w-6"></i> Overview
+            </a>
+            <a href="#" onclick="showSection('products')" class="block py-2.5 px-4 rounded hover:bg-indigo-800 transition">
+                <i class="fas fa-box w-6"></i> Master Produk
+            </a>
+            <a href="#" onclick="showSection('procurement')" class="block py-2.5 px-4 rounded hover:bg-indigo-800 transition text-yellow-300 font-bold">
+                <i class="fas fa-truck-loading w-6"></i> Pengadaan (Logistik)
+            </a>
+        </nav>
+        <button onclick="logout()" class="p-4 bg-red-600 hover:bg-red-700 w-full text-left">
+            <i class="fas fa-sign-out-alt mr-2"></i> Logout
+        </button>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-8">
+        
+        <div id="section-overview">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Dashboard Pusat</h2>
+            <div class="grid grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl shadow border-l-4 border-indigo-500">
+                    <h3 class="text-gray-500">Total Revenue (Global)</h3>
+                    <p class="text-3xl font-bold">Rp 125.000.000</p>
+                </div>
+                </div>
+        </div>
+
+        <div id="section-products" class="hidden">
+            <h2 class="text-2xl font-bold mb-4">Master Data Produk</h2>
+            </div>
+
+        <div id="section-procurement" class="hidden">
+            <h2 class="text-2xl font-bold mb-4 text-indigo-700">Permintaan Stok Mitra</h2>
+            <div class="bg-white rounded-xl shadow overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-200 text-gray-600 font-bold uppercase text-xs">
+                        <tr>
+                            <th class="p-4">Tanggal</th>
+                            <th class="p-4">Outlet ID</th> <th class="p-4">Barang</th>
+                            <th class="p-4">Jumlah</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="procurementTableBody" class="divide-y divide-gray-100 text-sm">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function showSection(id) {
+            document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
+            document.getElementById('section-' + id).classList.remove('hidden');
+            
+            // Auto Refresh Data saat pindah tab
+            if(id === 'procurement') loadProcurement();
+        }
+        async function loadProcurement() {
+            const tbody = document.getElementById("procurementTableBody");
+            tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center">Loading...</td></tr>';
+
+            try {
+                // Fetch Requests
+                const res = await fetch('/procurement/', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem("access_token")}` }
+                });
+                const data = await res.json();
+                
+                // Fetch Products untuk mapping Nama Produk (Opsional tapi bagus)
+                // Kita asumsi data produk sudah ada atau di-fetch terpisah
+                
+                tbody.innerHTML = "";
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-gray-500">Belum ada permintaan stok.</td></tr>';
+                    return;
+                }
+
+                data.forEach(req => {
+                    let statusBadge = "";
+                    let actionButtons = "";
+
+                    if (req.status === "pending") {
+                        statusBadge = `<span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-bold">PENDING</span>`;
+                        actionButtons = `
+                            <button onclick="processRequest(${req.id}, 'approve')" class="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 text-xs font-bold mr-1">Approve</button>
+                            <button onclick="processRequest(${req.id}, 'reject')" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-xs font-bold">Reject</button>
+                        `;
+                    } else if (req.status === "completed") {
+                        statusBadge = `<span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-bold">COMPLETED</span>`;
+                        actionButtons = `<span class="text-gray-400 text-xs italic">Selesai</span>`;
+                    } else {
+                        statusBadge = `<span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-bold">REJECTED</span>`;
+                        actionButtons = `<span class="text-gray-400 text-xs italic">Ditolak</span>`;
+                    }
+
+                    // Mapping nama produk (sementara pakai ID kalau mapping blm ada)
+                    const row = `
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-4 text-gray-500">${new Date(req.created_at).toLocaleDateString()}</td>
+                            <td class="p-4 font-bold text-gray-700">Outlet #${req.outlet_id}</td>
+                            <td class="p-4">Produk ID: ${req.product_id}</td>
+                            <td class="p-4 font-mono font-bold text-indigo-600">${req.quantity_requested}</td>
+                            <td class="p-4">${statusBadge}</td>
+                            <td class="p-4 text-center">${actionButtons}</td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function processRequest(id, action) {
+            if(!confirm(`Yakin ingin ${action} request ini?`)) return;
+
+            try {
+                const res = await fetch(`/procurement/${id}/process?action=${action}`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem("access_token")}` }
+                });
+
+                if (res.ok) {
+                    // alert("Berhasil!");
+                    loadProcurement(); // Reload tabel
+                } else {
+                    const err = await res.json();
+                    alert("Gagal: " + err.detail);
+                }
+            } catch (e) {
+                alert("Error koneksi");
+            }
+        }
+        function logout() {
+            localStorage.removeItem('access_token');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>
