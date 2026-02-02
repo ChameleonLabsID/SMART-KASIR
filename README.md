@@ -7,17 +7,13 @@
 
 **Smart Kasir** adalah aplikasi Point of Sales (POS) modern berbasis web yang dirancang untuk manajemen ritel terpusat. Aplikasi ini menghubungkan **Kantor Pusat (Admin)** dengan **Mitra Cabang (Outlet)** secara real-time.
 
-Dibangun dengan performa tinggi menggunakan **FastAPI** di backend dan antarmuka yang bersih menggunakan **Tailwind CSS**.
-
 ---
 
 ## 📸 Preview
 
-*(Kamu bisa menambahkan screenshot dashboard di sini nanti)*
-
-| Login Page | Admin Dashboard | Mitra POS |
+| Halaman Login | Dashboard Admin | Kasir (POS) |
 | :---: | :---: | :---: |
-| ![Login](https://via.placeholder.com/300x200?text=Login+Page) | ![Dashboard](https://via.placeholder.com/300x200?text=Admin+Dashboard) | ![POS](https://via.placeholder.com/300x200?text=Mitra+POS) |
+| ![Login Page](https://via.placeholder.com/300x200?text=Login+Screen) | ![Admin Dashboard](https://via.placeholder.com/300x200?text=Admin+Dashboard) | ![POS Interface](https://via.placeholder.com/300x200?text=Mitra+POS) |
 
 ---
 
@@ -39,38 +35,20 @@ Dibangun dengan performa tinggi menggunakan **FastAPI** di backend dan antarmuka
 
 ---
 
-## 🛠️ Teknologi yang Digunakan
+## 🛠️ Teknologi
 
-### Backend
-* **[FastAPI](https://fastapi.tiangolo.com/):** Framework Python modern, super cepat, untuk membangun API.
-* **[SQLAlchemy](https://www.sqlalchemy.org/):** ORM untuk interaksi database yang aman.
-* **[SQLite](https://www.sqlite.org/):** Database ringan (bisa dimigrasi ke PostgreSQL/MySQL).
-* **[Pydantic](https://docs.pydantic.dev/):** Validasi data yang ketat.
-* **JWT (JSON Web Tokens):** Sistem autentikasi yang aman.
-* **WebSockets:** Untuk notifikasi data real-time.
-
-### Frontend
-* **HTML5 & JavaScript (Vanilla):** Tanpa framework berat, menggunakan Fetch API.
-* **[Tailwind CSS](https://tailwindcss.com/):** Utility-first CSS framework untuk desain modern.
-* **[SweetAlert2](https://sweetalert2.github.io/):** Popup notifikasi yang cantik.
-* **[Chart.js](https://www.chartjs.org/):** Visualisasi data grafik pendapatan.
+* **Backend:** FastAPI, SQLAlchemy, Pydantic, JWT.
+* **Database:** SQLite (Default) / PostgreSQL (Ready).
+* **Frontend:** HTML5, Tailwind CSS, JavaScript (Vanilla), SweetAlert2, Chart.js.
 
 ---
 
-## 📂 Struktur Proyek
+## 💻 Panduan Instalasi (Cara Menjalankan)
 
+Ikuti langkah-langkah berikut untuk menjalankan aplikasi di komputer lokal kamu:
+
+### 1️⃣ Clone Repository
+Unduh kode sumber ke komputermu:
 ```bash
-SMART-KASIR/
-├── app/
-│   ├── routers/          # Endpoint API (Auth, Produk, Transaksi, dll)
-│   ├── models.py         # Struktur Database (SQLAlchemy)
-│   ├── schemas.py        # Validasi Data (Pydantic)
-│   ├── database.py       # Koneksi Database
-│   └── main.py           # Entry point aplikasi
-├── templates/            # File Frontend (HTML)
-│   ├── admin/            # Dashboard Admin
-│   ├── mitra/            # POS Kasir
-│   └── login.html
-├── static/               # Asset statis (CSS/JS/Images)
-├── requirements.txt      # Daftar dependensi Python
-└── smartkasir.db         # File Database SQLite
+git clone [https://github.com/ChameleonLabsID/SMART-KASIR.git](https://github.com/ChameleonLabsID/SMART-KASIR.git)
+cd SMART-KASIR
